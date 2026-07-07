@@ -302,6 +302,15 @@ Resources:
         Ref: AuthHandlerLambdaFunction
       Principal: "*"
 
+  AuthHandlerLambdaInvokePermissions:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName:
+        Ref: AuthHandlerLambdaFunction
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
   AuthHandlerLambdaUrl:
     Type: AWS::Lambda::Url
     Properties:
