@@ -1,4 +1,4 @@
-# HA Skill
+# Alexa Smart Home Bridge (SQS)
 This addon is used to create an Alexa smart-home skill that doesn't require
 HomeAssistant to be exposed to the internet. This is an alternative to
 [HomeAssistant's official documentation for setting up Alexa](https://www.home-assistant.io/integrations/alexa.smart_home/).

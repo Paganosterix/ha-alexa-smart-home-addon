@@ -1,4 +1,4 @@
 # https://developers.home-assistant.io/docs/add-ons/repository#repository-configuration
-name: Adamirr's Home Assistant Add-ons
-url: "https://github.com/adamirr/ha_addons"
-maintainer: adamirr
+name: Alexa Smart Home Add-on (fork of adamirr/ha_addons)
+url: "https://github.com/Paganosterix/ha-alexa-smart-home-addon"
+maintainer: Paganosterix

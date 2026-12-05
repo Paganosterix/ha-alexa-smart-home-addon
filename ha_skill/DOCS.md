@@ -80,3 +80,31 @@ Follow the instuctions for [Account Linking](https://www.home-assistant.io/integ
 For additional setup / configuration options for making specific entities in HomeAssistant available in Alexa, see the [official documentation](https://www.home-assistant.io/integrations/alexa.smart_home/#alexa-smart-home-component-configuration).
 
 **Note:** Initial device discovery may error in the app but devices are still discovered
+
+## Recommended: least-privilege setup (no `iam:*` key)
+
+The setup above needs an IAM user with full access to your AWS account. You can avoid that:
+
+1. In the AWS Console (region as above), open **CloudFormation → Create stack → With new resources**, choose **Upload a template file** and upload `cloudformation.yaml` from this repository. Set the parameter `AlexaSkillId`, acknowledge that IAM resources are created, and create the stack.
+2. Open the stack's **Outputs** tab. It shows `AlexaEndpoint`, `AccessTokenUri` and `AuthorizationUri` for the Alexa skill setup.
+3. Create an IAM user for the add-on with only this inline policy (replace `REGION` and `ACCOUNT_ID`):
+```
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": ["sqs:GetQueueUrl", "sqs:ReceiveMessage", "sqs:DeleteMessage"],
+            "Resource": "arn:aws:sqs:REGION:ACCOUNT_ID:ha-skill-requests.fifo"
+        },
+        {
+            "Effect": "Allow",
+            "Action": ["sqs:SendMessage"],
+            "Resource": "arn:aws:sqs:REGION:ACCOUNT_ID:ha-skill-responses-*.fifo"
+        }
+    ]
+}
+```
+4. In the add-on configuration use this user's keys and set **Manage AWS Stack** to `false`.
+
+Note: with this setup, updating the stack (for example after a new add-on version) is done manually in the CloudFormation console.

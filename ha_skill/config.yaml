@@ -1,6 +1,6 @@
-name: "HA Skill"
+name: "Alexa Smart Home Bridge (SQS)"
 description: "Use AWS to send Alexa skill requests to HomeAssistant"
-version: "1.0.7"
+version: "1.0.8"
 slug: "ha_skill"
 init: false
 homeassistant_api: true
@@ -21,6 +21,7 @@ options:
   "Alexa Skill Id": null
   "CloudFormation Stack Name": HASkill
   "Debug": false
+  "Manage AWS Stack": true
 schema:
   "AWS Access Key": str
   "AWS Secret Key": password
@@ -28,3 +29,4 @@ schema:
   "Alexa Skill Id": "match(^amzn1\\.ask\\.skill\\..+$)"
   "CloudFormation Stack Name": str
   "Debug": bool
+  "Manage AWS Stack": bool

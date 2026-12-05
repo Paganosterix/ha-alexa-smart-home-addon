@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
+## [1.0.8]
+- Use the python3.12 Lambda runtime (python3.9 is deprecated)
+- Don't crash the add-on when Home Assistant cannot be reached
+- New option `Manage AWS Stack`: set to false to create the CloudFormation stack yourself and run the add-on with a minimal SQS-only IAM user
+
 ## [1.0.7]
 - Handle large responses by splitting the response across messages
 

@@ -112,20 +112,29 @@ def poll_for_work(session):
             'Content-Type': 'application/json',
         }
 
-        # Call homeassistant API
-        ha_response = http.request(
-            'POST', 
-            request_url,
-            headers=headers,
-            body=payload['body'].encode('utf-8'),
-        )
+        # Call homeassistant API. If HA is unreachable, answer with an error
+        # instead of crashing the add-on.
+        try:
+            ha_response = http.request(
+                'POST',
+                request_url,
+                headers=headers,
+                body=payload['body'].encode('utf-8'),
+            )
+            ha_status = ha_response.status
+            ha_data = ha_response.data.decode('utf-8')
+        except Exception as e:
+            log.warning(f'Error calling Home Assistant: {e}')
+            log.debug('Error:', exc_info=True)
+            ha_status = 502
+            ha_data = f'Home Assistant request failed: {e}'
         response_payload = {
-            'status': ha_response.status,
-            'data': ha_response.data.decode('utf-8'),
+            'status': ha_status,
+            'data': ha_data,
             'group_id': group_id
         }
         log.debug(f'Sending response payload {response_payload}')
-        if (ha_response.status != 200):
+        if (ha_status != 200):
             log.warning(f'SQS Payload: {payload}')
             log.warning(f'Got HA response {response_payload}')
 
@@ -173,9 +182,12 @@ if __name__ == '__main__':
                         aws_access_key_id=options['AWS Access Key'],
                         aws_secret_access_key=options['AWS Secret Key'])
 
-    stack_params = {
-        'AlexaSkillId': options['Alexa Skill Id'],
-        'Debug': str(options.get('Debug', False))
-    }
-    handle_cloudformation_stack(session, options['CloudFormation Stack Name'], stack_params=stack_params)
+    if options.get('Manage AWS Stack', True):
+        stack_params = {
+            'AlexaSkillId': options['Alexa Skill Id'],
+            'Debug': str(options.get('Debug', False))
+        }
+        handle_cloudformation_stack(session, options['CloudFormation Stack Name'], stack_params=stack_params)
+    else:
+        log.info('Manage AWS Stack is disabled. Skipping CloudFormation, only polling SQS.')
     poll_for_work(session)
